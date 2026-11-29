@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 
 	"github.com/am2x/africastalking-go/internal/transport"
 )
 
-// ApplicationDataResp is a map which contains the application data.
+const applicationPath = "/version1/user"
+
+// ApplicationDataResp is a type which contains the application data.
 type ApplicationDataResp struct {
 	UserData Balance `json:"userData"`
 }
@@ -20,13 +23,20 @@ type Balance struct {
 
 // ApplicationData is a method to fetch user account balance from Africa's Talking API.
 func (at *AfricasTalking) ApplicationData(ctx context.Context) (ApplicationDataResp, error) {
-	resp, err := at.client.Do(ctx, transport.Request{}, at.apiKey)
+	appReq := transport.Request{
+		Method:    http.MethodGet,
+		URL:       at.apiURL(applicationPath),
+		UserAgent: transport.UserAgent,
+		Body:      nil,
+		Retryable: true,
+	}
+	resp, err := at.client.Do(ctx, appReq, at.apiKey)
 	if err != nil {
 		return ApplicationDataResp{}, fmt.Errorf("africastalking: application data: %w", err)
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return ApplicationDataResp{}, newAPIError(smsPath, resp)
+		return ApplicationDataResp{}, newAPIError(applicationPath, resp)
 	}
 	var data ApplicationDataResp
 	if err := json.Unmarshal(resp.Body, &data); err != nil {
