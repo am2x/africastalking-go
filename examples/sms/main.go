@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 
 	"github.com/am2x/africastalking-go"
@@ -38,4 +39,14 @@ func main() {
 	if err := resp.Err(); err != nil {
 		log.Print(err)
 	}
+
+	var (
+		w http.ResponseWriter
+		r http.Request
+	)
+	callbackEvent, err := at.SMS.ParseNotification(africastalking.SMSDeliveryReport, w, &r)
+	if err != nil {
+		fmt.Println("failed to fetch event callback data")
+	}
+	fmt.Println(callbackEvent)
 }
