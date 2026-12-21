@@ -19,7 +19,11 @@ linters:
     gosec:
       excludes:
         - G304 # ignore file inclusion via variable.
-        - G107 # ignore http request made with variable url.   
+        - G107 # ignore http request made with variable url. 
+    goconst:
+      min-len: 3
+      min-occurrences: 6
+      ignore-tests: true
   exclusions:
     rules:
       - linters:
